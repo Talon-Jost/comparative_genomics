@@ -1,0 +1,36 @@
+Talon Jost, Shannon Buttimer, Molly Bletz - 23/Jan/26
+
+
+
+This is the workflow for the first group of samples that were sent to Novogene in December of 2025.
+
+The first step of this process is to create the scripts for the two important processes: Trimmomatic and Fastqc.
+
+These are in these respective .sh files trim_script.sh (for Trimmomatic) && fastqc_script.sh (for Fastqc).
+
+These scripts are used for easy replication of the workflow so I don't have to do it by hand every time if I need to redo it. 
+
+
+The first script that I ran was the Trimmomatic script to quality control all the samples with the following settings:
+
+java -jar "$trim_path" PE \
+            -threads "$threads" \
+            -phred33 \
+            "$r1" "$r2" \
+            "$outdir/${base}_R1_paired.fq.gz" \
+            "$outdir/${base}_R1_unpaired.fq.gz" \
+            "$outdir/${base}_R2_paired.fq.gz" \
+            "$outdir/${base}_R2_unpaired.fq.gz" \
+            ILLUMINACLIP:"$adapter_path":2:30:10 \
+            LEADING:20 \
+            TRAILING:20 \
+            SLIDINGWINDOW:5:20 \
+            MINLEN:90
+
+This produced the new output directories within each subdirectory in the given working directory. This allowed for ease of separation of the files themselves.
+
+The quality of these sequences seems to be incredibly high and therefore the fastqc won't do much to them, but still worth doing the sanity check.
+
+The next step of the process is the Fastqc check on the original and the new sequences.
+
+

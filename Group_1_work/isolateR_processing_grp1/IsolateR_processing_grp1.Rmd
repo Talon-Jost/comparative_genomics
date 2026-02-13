@@ -1,0 +1,50 @@
+---
+title: "IsolateR_grp1"
+author: "Talon Jost"
+date: "2025-12-19"
+output: pdf_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+#Install BiocManager if not already installed
+if (!requireNamespace("BiocManager", quietly = TRUE))
+  install.packages("BiocManager")
+
+#Install the required Bioconductor dependencies
+BiocManager::install(c("Biostrings", "msa", "sangerseqR"), update=FALSE)
+
+#Install isolateR
+remotes::install_github("bdaisley/isolateR")
+
+library(isolateR)
+library(tidyr)
+library(dplyr)
+library(tidyverse)
+```
+
+```{r}
+ab1_files <- isolateR::isoALL(input = "2025-12-17_1079/grp_1_ab1_files/")
+
+ab1f_files <- isolateR::isoALL(input = "2025-12-17_1079/grp_1_ab1_files/ab1_F/")
+```
+
+```{r}
+isotax_forwards <- read.csv("2025-12-17_1079/grp_1_ab1_files/ab1_F/isolateR_output/02_isoTAX_results_f.csv")
+
+meta <- read.csv("2025-12-17_1079/grp_1_ab1_files/ab1_F/isolateR_output/MadaCultureDB_joined_culture_with_metadata_2025.csv")
+
+matched.results <- isotax_forwards %>% 
+  dplyr::left_join(meta, by = "Isolate.ID") %>% 
+  dplyr::select(1:23, 122:128)
+
+filtered.results.matched <- matched.results %>% 
+  dplyr::select(Isolate.ID, closest_match, rank_family, rank_genus, rank_species, 
+                DirTax_Family, DirTax_Genus, DirTax_Species)
+```
+

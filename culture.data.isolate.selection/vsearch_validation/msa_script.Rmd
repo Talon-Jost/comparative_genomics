@@ -1,0 +1,162 @@
+---
+title: "vsearch_confirmation"
+author: "Talon Jost"
+date: "2025-11-05"
+output: pdf_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# if (!requireNamespace("BiocManager", quietly=TRUE))
+#     install.packages("BiocManager")
+# BiocManager::install("msa")
+library(msa)
+# BiocManager::install("phangorn")
+library(phangorn)
+fasta <- Biostrings::readDNAStringSet('Cluster83_fasta.fasta')
+align <- msa::msa(fasta, method = 'Muscle')
+align
+
+masked.align <- align
+colM <- IRanges::IRanges(start = 1, end = 150)
+Biostrings::colmask(masked.align) <- colM
+masked.align
+
+conMat <- Biostrings::consensusMatrix(align)
+
+
+library(seqinr)
+align.conv <- msa::msaConvert(align, type = "seqinr::alignment")
+d <- seqinr::dist.alignment(align.conv, "identity")
+
+as.matrix(d)
+
+library(ape)
+library(knitr)
+tree <- ape::nj(d)
+plot(tree)
+
+# tinytex::reinstall_tinytex(repository = "illinois")
+# tinytex::tlmgr_path(add = TRUE)
+# tinytex::tlmgr("init-usertree")
+# tinytex::tlmgr("generate", "updmap")
+# tinytex::tlmgr("rehash")
+# 
+# msa::msaPrettyPrint(align, file = "alignment_file.pdf", consensusColors = "ColdHot", output = "pdf")
+# knitr::knit(plot)
+# aligned.phangorn <- phangorn::as.phyDat(msaConvert(align, type = 'seqinr'),
+#                                         type = "DNA")
+```
+
+#cluster 186 work
+```{r}
+fasta.186 <- Biostrings::readDNAStringSet('Cluster186_fasta.fasta')
+align.186 <- msa::msa(fasta.186, method = 'Muscle')
+align.186
+
+masked.align.186 <- align.186
+colM.186 <- IRanges::IRanges(start = 1, end = 150)
+Biostrings::colmask(masked.align.186) <- colM.186
+masked.align.186
+
+conMat.186 <- Biostrings::consensusMatrix(align.186)
+
+
+library(seqinr)
+align.conv.186 <- msa::msaConvert(align.186, type = "seqinr::alignment")
+d.186 <- seqinr::dist.alignment(align.conv.186, "identity")
+
+as.matrix(d.186)
+
+library(ape)
+library(knitr)
+tree <- ape::nj(d.186)
+plot(tree)
+```
+
+#cluster 254
+```{r}
+library(tidyverse)
+df <- read.csv("MadaCultureDB_Metadata_wVsearchClusters.txt", sep = "\t")
+
+df.254 <- df %>% 
+  dplyr::filter(Cluster == "254") %>% 
+  dplyr::select(Isolate.ID, Sequence)
+
+Xfasta <- character(nrow(df.254) * 2)
+Xfasta[c(TRUE, FALSE)] <- paste0(">", df.254$Isolate.ID)
+Xfasta[c(FALSE, TRUE)] <- df.254$Sequence
+
+writeLines(Xfasta, "Cluster254_fasta.fasta")
+
+
+fasta.254 <- Biostrings::readDNAStringSet('Cluster254_fasta.fasta')
+align.254 <- msa::msa(fasta.254, method = 'Muscle')
+align.254
+
+masked.align.254 <- align.254
+colM.254 <- IRanges::IRanges(start = 1, end = 150)
+Biostrings::colmask(masked.align.254) <- colM.254
+masked.align.254
+
+conMat.254 <- Biostrings::consensusMatrix(align.254)
+
+
+library(seqinr)
+align.conv.254 <- msa::msaConvert(align.254, type = "seqinr::alignment")
+d.254 <- seqinr::dist.alignment(align.conv.254, "identity")
+
+as.matrix(d.254)
+
+library(ape)
+library(knitr)
+tree <- ape::nj(d.254)
+plot(tree)
+
+```
+
+
+```{r}
+df2 <- read_tsv("unnested_selected_isolates.csv")
+
+clusters <- unique(df2$Cluster)
+
+library(dplyr)
+library(purrr)
+
+unnested_no_singles %>%
+  group_split(Cluster) %>%
+  walk(function(df_cl) {
+    cl <- unique(df_cl$Cluster)
+    fasta <- paste0(">", df_cl$Isolate.ID, "\n", df_cl$Sequence, collapse = "\n")
+    writeLines(fasta, paste0("cluster_", cl, ".fasta"))
+  })
+
+fasta.files <- list.files(path = "cluster_fastas/", pattern = "\\.fasta$", full.names = T)
+
+msa.function = function(x){
+  df.fasta <- Biostrings::readDNAStringSet(x)
+  aligned.fasta <- msa::msa(df.fasta, method = "Muscle")
+  align.fasta.convert <- msa::msaConvert(aligned.fasta, type = "seqinr::alignment")
+  aligned.dist <- seqinr::dist.alignment(align.fasta.convert, "identity")
+  d.mat <- as.matrix(aligned.dist)
+  
+  return(d.mat)
+}
+
+for (f in fasta.files) {
+  dist.mat <- msa.function(f)
+  outname <- paste0(
+    tools::file_path_sans_ext(basename(f)),
+    "_distance_matrix.csv"
+  )
+
+  write.csv(dist.mat, file = outname, row.names = TRUE)
+}
+```
+

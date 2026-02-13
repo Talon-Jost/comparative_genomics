@@ -1,0 +1,30 @@
+Sequence(s):
+Length: 5728130
+Count: 3766
+GC: 67.2
+N50: 292314
+N90: 319
+N ratio: 0.0
+coding density: 75.9
+
+Annotation:
+tRNAs: 60
+tmRNAs: 1
+rRNAs: 4
+ncRNAs: 4
+ncRNA regions: 23
+CRISPR arrays: 0
+CDSs: 5163
+pseudogenes: 8
+hypotheticals: 1163
+sORFs: 1
+gaps: 10
+oriCs: 0
+oriVs: 0
+oriTs: 0
+
+Bakta:
+Software: v1.12.0
+Database: v6.0, full
+DOI: 10.1099/mgen.0.000685
+URL: github.com/oschwengers/bakta

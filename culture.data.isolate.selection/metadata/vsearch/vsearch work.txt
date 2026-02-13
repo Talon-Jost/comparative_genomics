@@ -1,0 +1,32 @@
+vsearch --cluster_fast MadaCultureDB_seqs_dupsfilt.fasta --uc MadaCultureDB_seqs_clustered_per100_10312
+5.txt --id 1 --strand both
+vsearch v2.27.0_linux_x86_64, 15.5GB RAM, 6 cores
+https://github.com/torognes/vsearch
+
+Reading file MadaCultureDB_seqs_dupsfilt.fasta 100%
+2133346 nt in 3154 seqs, min 161, max 844, avg 676
+Masking 100%
+Sorting by length 100%
+Counting k-mers 100%
+Clustering 100%
+Sorting clusters 100%
+Writing clusters 100%
+Clusters: 1387 Size min 1, max 68, avg 2.3
+Singletons: 870, 27.6% of seqs, 62.7% of clusters
+
+
+#Alternate search with max rejects and max accepts identified
+vsearch --cluster_fast MadaCultureDB_seqs_dupsfilt.fasta --uc MadaCultureDB_seqs_clustered_per100_103125_maxacmaxrej0.txt --id 1 --strand both --maxaccept 0 --maxreject 0
+vsearch v2.27.0_linux_x86_64, 15.5GB RAM, 6 cores
+https://github.com/torognes/vsearch
+
+Reading file MadaCultureDB_seqs_dupsfilt.fasta 100%
+2133346 nt in 3154 seqs, min 161, max 844, avg 676
+Masking 100%
+Sorting by length 100%
+Counting k-mers 100%
+Clustering 100%
+Sorting clusters 100%
+Writing clusters 100%
+Clusters: 1374 Size min 1, max 150, avg 2.3
+Singletons: 922, 29.2% of seqs, 67.1% of clusters
